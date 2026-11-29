@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="92" fill="#080808"/>
+<path d="M256 54 458 170v172L256 458 54 342V170z" fill="none" stroke="#c8a45b" stroke-width="8"/>
+<path d="M256 82 432 184v144L256 430 80 328V184z" fill="none" stroke="#c8a45b" stroke-opacity=".35" stroke-width="2"/>
+<text x="256" y="300" text-anchor="middle" fill="#f3efe5" font-family="Arial,sans-serif" font-size="166" font-weight="700" letter-spacing="-18">G</text>
+<path d="M300 330h72" stroke="#c8a45b" stroke-width="8"/>
+</svg>
