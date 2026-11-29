@@ -25,16 +25,28 @@ export async function POST(request: NextRequest) {
     let subtotal = 0;
     const lines: Array<{productId:number;variantId:number|null;name:string;size:string|null;quantity:number;price:number}> = [];
     for (const item of input.items) {
-      const result = await client.query(
-        `SELECT p.id,p.name,p.price_kobo,v.id AS variant_id,v.size,v.stock
-         FROM products p LEFT JOIN product_variants v ON v.product_id=p.id AND ($2::bigint IS NULL OR v.id=$2)
-         WHERE p.id=$1 AND p.active=TRUE FOR UPDATE OF p`,
-        [item.productId,item.variantId ?? null]
+      const productResult = await client.query(
+        "SELECT id,name,price_kobo FROM products WHERE id=$1 AND active=TRUE FOR UPDATE",
+        [item.productId]
       );
-      const row = result.rows[0];
-      if (!row || (row.variant_id && row.stock < item.quantity) || (!row.variant_id && item.variantId)) throw new Error("STOCK");
-      subtotal += Number(row.price_kobo) * item.quantity;
-      lines.push({productId:Number(row.id),variantId:row.variant_id ? Number(row.variant_id) : null,name:row.name,size:row.size ?? null,quantity:item.quantity,price:Number(row.price_kobo)});
+      const product = productResult.rows[0];
+      if (!product) throw new Error("STOCK");
+      let variantId:number|null=null;
+      let size:string|null=null;
+      if (item.variantId) {
+        const variantResult = await client.query(
+          "SELECT id,size,stock FROM product_variants WHERE id=$1 AND product_id=$2 FOR UPDATE",
+          [item.variantId,item.productId]
+        );
+        const variant=variantResult.rows[0];
+        if (!variant || Number(variant.stock)<item.quantity) throw new Error("STOCK");
+        variantId=Number(variant.id); size=variant.size;
+      } else {
+        const variants=await client.query("SELECT COUNT(*)::int AS count FROM product_variants WHERE product_id=$1",[item.productId]);
+        if (variants.rows[0].count>0) throw new Error("STOCK");
+      }
+      subtotal += Number(product.price_kobo) * item.quantity;
+      lines.push({productId:Number(product.id),variantId,name:product.name,size,quantity:item.quantity,price:Number(product.price_kobo)});
     }
     const orderNumber = "GT-" + randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
     const order = await client.query(
