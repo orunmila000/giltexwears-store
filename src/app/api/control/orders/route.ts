@@ -48,7 +48,7 @@ export async function PATCH(request:NextRequest){
   const updated=await client.query("UPDATE orders SET status=$2,updated_at=NOW() WHERE id=$1 RETURNING order_number,status,payment_status,fulfillment,updated_at",[order.id,next]);
   await client.query("COMMIT");
   return NextResponse.json({order:updated.rows[0]});
- }catch(error){
+ }catch{
   await client.query("ROLLBACK");
   return NextResponse.json({error:"The order could not be updated. Please try again."},{status:500});
  }finally{client.release();}
