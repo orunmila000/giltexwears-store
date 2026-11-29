@@ -4,7 +4,7 @@ export const runtime="nodejs";
 type Context={params:Promise<{id:string;imageId:string}>};
 export async function GET(_request:Request,{params}:Context){
  const {id,imageId}=await params;
- if(!/^\\d+$/.test(id)||!/^\\d+$/.test(imageId))return NextResponse.json({error:"Image not found."},{status:404});
+ if(!/^\d+$/.test(id)||!/^\d+$/.test(imageId))return NextResponse.json({error:"Image not found."},{status:404});
  try{
   await ensureSchema();
   const result=await db.query("SELECT pi.content_type,pi.image_data FROM product_images pi JOIN products p ON p.id=pi.product_id WHERE pi.id=$1 AND pi.product_id=$2 AND p.active=TRUE",[imageId,id]);
