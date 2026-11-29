@@ -20,6 +20,12 @@ export async function ensureSchema() {
           category TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', price_kobo BIGINT NOT NULL CHECK(price_kobo >= 0),
           image_url TEXT, active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
+        CREATE TABLE IF NOT EXISTS product_images (
+          id BIGSERIAL PRIMARY KEY, product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+          content_type TEXT NOT NULL, image_data BYTEA NOT NULL, alt_text TEXT NOT NULL DEFAULT '',
+          sort_order INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        CREATE INDEX IF NOT EXISTS product_images_product_idx ON product_images(product_id,sort_order,id);
         CREATE TABLE IF NOT EXISTS product_variants (
           id BIGSERIAL PRIMARY KEY, product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
           size TEXT NOT NULL, sku TEXT UNIQUE, stock INTEGER NOT NULL DEFAULT 0 CHECK(stock >= 0),
