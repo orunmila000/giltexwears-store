@@ -13,7 +13,7 @@ export async function PATCH(request:NextRequest){
  if(!await currentControlUser(request))return NextResponse.json({error:"Sign in required."},{status:401});
  let b:{orderNumber?:string;status?:string;paymentStatus?:string};
  try{b=await request.json();}catch{return NextResponse.json({error:"Invalid update."},{status:400});}
- if(!b.orderNumber||(!statuses.includes(b.status||"")&&!["submitted","verified","rejected"].includes(b.paymentStatus||""))|| (b.status&&b.paymentStatus))return NextResponse.json({error:"Choose one valid order or payment update."},{status:400});
+ if(!b.orderNumber||(!statuses.includes(b.status||"")&&!["verified","rejected"].includes(b.paymentStatus||""))|| (b.status&&b.paymentStatus))return NextResponse.json({error:"Choose one valid order or payment update."},{status:400});
  await ensureSchema();
  const client=await db.connect();
  try{
@@ -22,6 +22,7 @@ export async function PATCH(request:NextRequest){
   if(!found.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"Order not found."},{status:404});}
   const order=found.rows[0];
   if(b.paymentStatus){
+   if(order.status==="cancelled"||order.status==="completed"){await client.query("ROLLBACK");return NextResponse.json({error:"A cancelled or completed order cannot have its payment review changed."},{status:409});}
    if(b.paymentStatus==="verified"||b.paymentStatus==="rejected"){
     const proof=await client.query("SELECT id FROM payment_records WHERE order_id=$1 AND proof_data IS NOT NULL AND status='submitted' ORDER BY created_at DESC,id DESC LIMIT 1 FOR UPDATE",[order.id]);
     if(!proof.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"There is no newly submitted receipt to review for this order."},{status:409});}
