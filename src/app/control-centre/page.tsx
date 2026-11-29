@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent,useEffect,useState } from "react";
+import { FormEvent,useEffect,useState } from "react";\nimport type { CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 type Overview={counts:{orders:number;products:number;openChats:number;paymentsToReview:number};latestOrders:Array<{order_number:string;status:string;payment_status:string;total_kobo:number;created_at:string;full_name:string;phone:string}>};
@@ -54,7 +54,7 @@ function ControlApp(){
   </div>
  </main>;
 }
-const label:React.CSSProperties={display:"grid",gap:7,fontSize:13,color:"#d8d1c3"};
+const label:CSSProperties={display:"grid",gap:7,fontSize:13,color:"#d8d1c3"};
 const field:React.CSSProperties={padding:13,background:"#080808",border:"1px solid #514a3c",color:"#fff",outline:"none"};
 const btn:React.CSSProperties={padding:14,background:"#c8a45b",color:"#080808",fontWeight:800,border:0,cursor:"pointer"};
 const btnAlt:React.CSSProperties={padding:"10px 14px",background:"transparent",color:"#c8a45b",border:"1px solid #514a3c"};
