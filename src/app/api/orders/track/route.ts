@@ -14,7 +14,7 @@ export async function POST(request:NextRequest){
     EXISTS(SELECT 1 FROM payment_records p WHERE p.order_id=o.id AND p.proof_data IS NOT NULL) AS has_receipt
    FROM orders o JOIN customers c ON c.id=o.customer_id
    LEFT JOIN order_items i ON i.order_id=o.id
-   WHERE UPPER(o.order_number)=$1 AND regexp_replace(c.phone,'\\s','','g')=$2
+   WHERE UPPER(o.order_number)=$1 AND regexp_replace(c.phone,'[[:space:]]','','g')=$2
    GROUP BY o.id,c.id LIMIT 1`,[number,phone]
  );
  if(!result.rowCount)return NextResponse.json({error:"We could not find an order matching those details."},{status:404});
