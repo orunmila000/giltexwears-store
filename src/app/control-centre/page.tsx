@@ -6,7 +6,7 @@ import {Suspense} from "react";
 
 type Overview={counts:{orders:number;products:number;openChats:number;paymentsToReview:number};latestOrders:Array<any>};
 type Product={id:number;name:string;slug:string;category:string;description:string;price_kobo:number;image_url:string;active:boolean;variants:Array<{id:number;size:string;stock:number}>};
-type Order={order_number:string;status:string;payment_status:string;total_kobo:number;full_name:string;phone:string;items:Array<any>};
+type Order={order_number:string;status:string;payment_status:string;fulfillment:string;total_kobo:number;full_name:string;phone:string;items:Array<any>};
 type Chat={id:string;customer_name:string;order_number:string;status:string;last_message:string};
 type Message={id:number;sender:string;body:string;created_at:string};
 const money=(k:number)=>"₦"+(Number(k)/100).toLocaleString("en-NG");
