@@ -11,7 +11,7 @@ type TrackedOrder={order_number:string;status:string;payment_status:string;fulfi
 const money=(k:number)=>"₦"+(Number(k)/100).toLocaleString("en-NG");
 const STORE_CATEGORIES=["T-shirts","Round-neck tees","Polos","Shirts","Jeans","Baggy jeans","Cargo trousers","Trousers","Joggers","Shorts","Hoodies","Sweatshirts","Jackets","Two-piece sets","Tracksuits","Sneakers","Slides","Sandals","Slippers","Shoes","Bags","Caps","Belts","Watches","Jewellery","Accessories"];
 const WARDROBE_GROUPS=[{title:"Clothing",items:["T-shirts","Round-neck tees","Polos","Shirts","Jeans","Baggy jeans","Cargo trousers","Trousers","Joggers","Shorts","Hoodies","Sweatshirts","Jackets","Two-piece sets","Tracksuits"]},{title:"Footwear",items:["Sneakers","Slides","Sandals","Slippers","Shoes"]},{title:"Accessories",items:["Bags","Caps","Belts","Watches","Jewellery","Accessories"]}];
-const slugify=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+
 function ProductGallery({product}:{product:Product}){
  const photos=product.images?.length?product.images.map(x=>x.url):product.image_url?[product.image_url]:[];
  const [selected,setSelected]=useState(0);
