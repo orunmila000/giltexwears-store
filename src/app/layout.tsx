@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     description: brandDescription,
     images: [
       {
-        url: "/share-card.svg",
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
         alt: "GILTEXWEARS — Dress Bold. Live Premium.",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "GILTEXWEARS | Dress Bold. Live Premium.",
     description: brandDescription,
-    images: ["/share-card.svg"],
+    images: ["/opengraph-image"],
   },
 };
 
