@@ -4,7 +4,7 @@ import {ShoppingBag,MessageCircle, X, ArrowUpRight} from "lucide-react";
 type Variant={id:number;size:string;stock:number};
 type Product={id:number;slug:string;name:string;category:string;description:string;price_kobo:number;image_url:string|null;images?:Array<{id:number;url:string}>;variants:Variant[]};
 type Line={product:Product;variantId?:number;size?:string;quantity:number};
-type ChatMessage={id:number;sender:string;body:string;created_at:string};
+type ChatMessage={id:number;sender:string;body:string;created_at:string};\ntype StoreSettings={bankTransferEnabled:boolean;bankName:string;accountName:string;accountNumber:string;deliveryFeeNaira:number;deliveryFeeKobo:number};\ntype TrackedOrder={order_number:string;status:string;payment_status:string;fulfillment:string;total_kobo:number;created_at:string;updated_at:string;full_name:string;items:Array<{name:string;size:string|null;quantity:number}>};
 const money=(k:number)=>"₦"+(Number(k)/100).toLocaleString("en-NG");
 const STORE_CATEGORIES=["T-shirts","Round-neck tees","Polos","Shirts","Jeans","Baggy jeans","Cargo trousers","Trousers","Joggers","Shorts","Hoodies","Sweatshirts","Jackets","Two-piece sets","Tracksuits","Sneakers","Slides","Sandals","Slippers","Shoes","Bags","Caps","Belts","Watches","Jewellery","Accessories"];
 function ProductGallery({product}:{product:Product}){
@@ -19,7 +19,7 @@ export default function Home(){
  const [products,setProducts]=useState<Product[]>([]);const [cart,setCart]=useState<Line[]>([]);const [categoryFilter,setCategoryFilter]=useState("All");
  const [bag,setBag]=useState(false);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [bagNotice,setBagNotice]=useState("");
  const [checkout,setCheckout]=useState(false);const [orderNumber,setOrderNumber]=useState("");const [orderTotal,setOrderTotal]=useState<number|null>(null);
- const [paymentSettings,setPaymentSettings]=useState<any>(null);const [paymentReference,setPaymentReference]=useState("");const [paymentMessage,setPaymentMessage]=useState("");
+ const [paymentSettings,setPaymentSettings]=useState<StoreSettings|null>(null);const [paymentReference,setPaymentReference]=useState("");const [paymentMessage,setPaymentMessage]=useState("");
  const [form,setForm]=useState({fullName:"",phone:"",email:"",fulfillment:"pickup",address:"",note:""});
  const [track,setTrack]=useState({orderNumber:"",phone:""});const [tracked,setTracked]=useState<any>(null);
  const [chatOpen,setChatOpen]=useState(false);const [chatToken,setChatToken]=useState("");const [chatName,setChatName]=useState("");const [chatText,setChatText]=useState("");const [messages,setMessages]=useState<ChatMessage[]>([]);

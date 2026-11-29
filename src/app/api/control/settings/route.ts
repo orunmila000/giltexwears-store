@@ -10,7 +10,7 @@ export async function GET(request:NextRequest){
 }
 export async function PATCH(request:NextRequest){
  if(!await currentControlUser(request))return NextResponse.json({error:"Sign in required."},{status:401});
- let b:any;try{b=await request.json();}catch{return NextResponse.json({error:"Invalid settings."},{status:400});}
+ let b:Record<string,unknown>;try{b=await request.json();}catch{return NextResponse.json({error:"Invalid settings."},{status:400});}
  const bankName=String(b.bankName||"").trim().slice(0,100),accountName=String(b.accountName||"").trim().slice(0,120),accountNumber=String(b.accountNumber||"").replace(/\D/g,""),deliveryFeeNaira=Number(b.deliveryFeeNaira);
  if(!Number.isFinite(deliveryFeeNaira)||deliveryFeeNaira<0||deliveryFeeNaira>1000000)return NextResponse.json({error:"Enter a valid delivery fee."},{status:400});
  const anyBank=bankName||accountName||accountNumber;
