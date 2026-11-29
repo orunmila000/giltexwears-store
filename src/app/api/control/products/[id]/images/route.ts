@@ -15,7 +15,7 @@ export async function POST(request:NextRequest,{params}:Context){
  await ensureSchema();const client=await db.connect();
  try{
   await client.query("BEGIN");
-  const exists=await client.query("SELECT id FROM products WHERE id=$1 AND active=TRUE FOR UPDATE",[id]);
+  const exists=await client.query("SELECT id FROM products WHERE id=$1 FOR UPDATE",[id]);
   if(!exists.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"Product not found."},{status:404});}
   const count=await client.query("SELECT COUNT(*)::int AS count FROM product_images WHERE product_id=$1",[id]);
   if(count.rows[0].count+files.length>8){await client.query("ROLLBACK");return NextResponse.json({error:"A product can have up to 8 photos."},{status:400});}
