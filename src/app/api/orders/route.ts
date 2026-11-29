@@ -26,16 +26,27 @@ export async function POST(request: NextRequest) {
   // Merge duplicate cart rows before checking stock, so one size cannot be oversold twice.
   const merged = new Map<string, { productId: number; variantId: number | null; quantity: number }>();
   for (const raw of input.items) {
-    if (!raw || !Number.isSafeInteger(raw.productId) || raw.productId < 1 ||
+    // PostgreSQL BIGSERIAL values are commonly serialized as strings by node-postgres.
+    // Accept safe positive integer IDs in either numeric or digit-string form.
+    const productId = typeof raw?.productId === "number"
+      ? raw.productId
+      : typeof raw?.productId === "string" && /^\\d+$/.test(raw.productId)
+        ? Number(raw.productId) : NaN;
+    const variantId = raw?.variantId == null
+      ? null
+      : typeof raw.variantId === "number"
+        ? raw.variantId
+        : typeof raw.variantId === "string" && /^\\d+$/.test(raw.variantId)
+          ? Number(raw.variantId) : NaN;
+    if (!raw || !Number.isSafeInteger(productId) || productId < 1 ||
         !Number.isSafeInteger(raw.quantity) || raw.quantity < 1 || raw.quantity > 20 ||
-        (raw.variantId != null && (!Number.isInteger(raw.variantId) || raw.variantId < 1))) {
+        (variantId !== null && (!Number.isSafeInteger(variantId) || variantId < 1))) {
       return NextResponse.json({ error: "One or more cart items or quantities are invalid." }, { status: 400 });
     }
-    const variantId = raw.variantId == null ? null : raw.variantId;
-    const key = raw.productId + ":" + (variantId ?? "none");
+    const key = productId + ":" + (variantId ?? "none");
     const quantity = (merged.get(key)?.quantity || 0) + raw.quantity;
     if (quantity > 20) return NextResponse.json({ error: "A single item cannot exceed 20 units per order." }, { status: 400 });
-    merged.set(key, { productId: raw.productId, variantId, quantity });
+    merged.set(key, { productId, variantId, quantity });
   }
 
   await ensureSchema();
