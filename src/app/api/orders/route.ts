@@ -26,8 +26,8 @@ export async function POST(request: NextRequest) {
   // Merge duplicate cart rows before checking stock, so one size cannot be oversold twice.
   const merged = new Map<string, { productId: number; variantId: number | null; quantity: number }>();
   for (const raw of input.items) {
-    if (!raw || !Number.isInteger(raw.productId) || raw.productId < 1 ||
-        !Number.isInteger(raw.quantity) || raw.quantity < 1 || raw.quantity > 20 ||
+    if (!raw || !Number.isSafeInteger(raw.productId) || raw.productId < 1 ||
+        !Number.isSafeInteger(raw.quantity) || raw.quantity < 1 || raw.quantity > 20 ||
         (raw.variantId != null && (!Number.isInteger(raw.variantId) || raw.variantId < 1))) {
       return NextResponse.json({ error: "One or more cart items or quantities are invalid." }, { status: 400 });
     }
@@ -86,6 +86,8 @@ export async function POST(request: NextRequest) {
       ? Math.round(Math.max(0, Math.min(rawDeliveryFee, 1000000)) * 100) : 0;
     const orderTotal = subtotal + deliveryFee;
     if (!Number.isSafeInteger(orderTotal)) throw new Error("STOCK");
+    // The minimum applies to merchandise subtotal, not delivery charges.
+    if (subtotal < 2_000_000) throw new Error("MINIMUM_ORDER");
 
     const orderNumber = "GT-" + randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase();
     const order = await client.query(
@@ -103,9 +105,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ order: order.rows[0] }, { status: 201 });
   } catch (error) {
     await client.query("ROLLBACK");
-    const message = error instanceof Error && error.message === "STOCK"
-      ? "A selected item or size is unavailable. Refresh the catalogue and try again."
-      : "We could not place your order. Please try again.";
-    return NextResponse.json({ error: message }, { status: 409 });
+    const isMinimumOrder = error instanceof Error && error.message === "MINIMUM_ORDER";
+    const message = isMinimumOrder
+      ? "The minimum order value is ₦20,000 before delivery. Add more items to continue."
+      : error instanceof Error && error.message === "STOCK"
+        ? "A selected item or size is unavailable. Refresh the catalogue and try again."
+        : "We could not place your order. Please try again.";
+    return NextResponse.json({ error: message }, { status: isMinimumOrder ? 400 : 409 });
   } finally { client.release(); }
 }
