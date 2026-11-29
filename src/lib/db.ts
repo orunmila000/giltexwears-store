@@ -72,7 +72,7 @@ export async function ensureSchema() {
           token_hash TEXT PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES control_users(id) ON DELETE CASCADE,
           expires_at TIMESTAMPTZ NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
-        CREATE TABLE IF NOT EXISTS store_settings (key TEXT PRIMARY KEY, value JSONB NOT NULL DEFAULT '{}'::jsonb);
+        CREATE TABLE IF NOT EXISTS control_login_attempts (\n          attempt_key TEXT PRIMARY KEY, attempts INTEGER NOT NULL DEFAULT 0,\n          window_started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), locked_until TIMESTAMPTZ\n        );\n        CREATE INDEX IF NOT EXISTS control_login_attempts_window_idx ON control_login_attempts(window_started_at);\n        CREATE TABLE IF NOT EXISTS store_settings (key TEXT PRIMARY KEY, value JSONB NOT NULL DEFAULT '{}'::jsonb);
         CREATE INDEX IF NOT EXISTS orders_created_idx ON orders(created_at DESC);
         CREATE INDEX IF NOT EXISTS chat_messages_thread_idx ON chat_messages(thread_id,id);
       `);
