@@ -51,9 +51,12 @@ export async function ensureSchema() {
         );
         CREATE TABLE IF NOT EXISTS payment_records (
           id BIGSERIAL PRIMARY KEY, order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-          method TEXT NOT NULL, reference TEXT, proof_url TEXT, status TEXT NOT NULL DEFAULT 'submitted',
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), verified_at TIMESTAMPTZ
+          method TEXT NOT NULL, reference TEXT, proof_url TEXT, proof_data BYTEA, proof_content_type TEXT, proof_filename TEXT,
+          status TEXT NOT NULL DEFAULT 'submitted', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), verified_at TIMESTAMPTZ
         );
+        ALTER TABLE payment_records ADD COLUMN IF NOT EXISTS proof_data BYTEA;
+        ALTER TABLE payment_records ADD COLUMN IF NOT EXISTS proof_content_type TEXT;
+        ALTER TABLE payment_records ADD COLUMN IF NOT EXISTS proof_filename TEXT;
         CREATE TABLE IF NOT EXISTS chat_threads (
           id UUID PRIMARY KEY DEFAULT gen_random_uuid(), visitor_token TEXT NOT NULL UNIQUE,
           customer_name TEXT, order_number TEXT, status TEXT NOT NULL DEFAULT 'open',
