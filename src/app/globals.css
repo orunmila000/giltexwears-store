@@ -80,3 +80,6 @@ html{scroll-padding-top:90px}
 .detail-add:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:800px){.header-left{gap:10px}.header{gap:10px}.detail-panel{inset:2vh 2vw;width:96vw;transform:none;grid-template-columns:1fr;gap:15px;padding:22px;}.detail-media .product-image{height:300px;min-height:260px}.detail-copy{padding:0 2px}.detail-copy h2{font-size:28px}}
 @media(max-width:480px){.menu-trigger{padding:9px}.menu-trigger span{display:none}.header-left{gap:9px}.brand{letter-spacing:.07em}.wardrobe-panel{padding:23px 18px 35px}.wardrobe-group>div{gap:0 12px}.wardrobe-group button{font-size:12px}.detail-media .product-image{height:260px;min-height:230px}.detail-panel{padding:18px}.back-wardrobe{padding:9px;font-size:9px}}
+
+/* Keep the primary shopping controls available throughout page scrolling */
+.header{position:sticky;top:0;z-index:35;background:#080808;box-shadow:0 8px 24px #0006}
