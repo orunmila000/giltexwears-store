@@ -4,7 +4,8 @@ import type {CSSProperties} from "react";
 import {useSearchParams} from "next/navigation";
 import {Suspense} from "react";
 
-type RecentOrder={order_number:string;full_name:string;phone:string;total_kobo:number;status:string;payment_status:string};\ntype Overview={counts:{orders:number;products:number;openChats:number;paymentsToReview:number};sales:{verifiedRevenueKobo:number;verifiedOrders:number;pendingValueKobo:number};latestOrders:RecentOrder[]};
+type RecentOrder={order_number:string;full_name:string;phone:string;total_kobo:number;status:string;payment_status:string};
+type Overview={counts:{orders:number;products:number;openChats:number;paymentsToReview:number};sales:{verifiedRevenueKobo:number;verifiedOrders:number;pendingValueKobo:number};latestOrders:RecentOrder[]};
 type Product={id:number;name:string;slug:string;category:string;description:string;price_kobo:number;image_url:string;active:boolean;variants:Array<{id:number;size:string;stock:number}>;images?:Array<{id:number;url:string}>};
 type Order={order_number:string;status:string;payment_status:string;fulfillment:string;total_kobo:number;full_name:string;phone:string;items:Array<{name:string;size:string|null;quantity:number}>};
 type Chat={id:string;customer_name:string;order_number:string;status:string;last_message:string};
