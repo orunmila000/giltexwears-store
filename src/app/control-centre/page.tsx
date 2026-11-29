@@ -1,5 +1,6 @@
 "use client";
-import { FormEvent,useEffect,useState } from "react";\nimport type { CSSProperties } from "react";
+import { FormEvent,useEffect,useState } from "react";
+import type { CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 type Overview={counts:{orders:number;products:number;openChats:number;paymentsToReview:number};latestOrders:Array<{order_number:string;status:string;payment_status:string;total_kobo:number;created_at:string;full_name:string;phone:string}>};
