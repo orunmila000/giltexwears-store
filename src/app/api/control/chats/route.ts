@@ -5,6 +5,11 @@ export const runtime="nodejs";
 export async function GET(request:NextRequest){
  if(!await currentControlUser(request))return NextResponse.json({error:"Sign in required."},{status:401});
  await ensureSchema();
+ const threadId=request.nextUrl.searchParams.get("threadId");
+ if(threadId){
+  const messages=await db.query("SELECT id,sender,body,created_at FROM chat_messages WHERE thread_id=$1 ORDER BY id ASC LIMIT 200",[threadId]);
+  return NextResponse.json({messages:messages.rows});
+ }
  const result=await db.query(`SELECT t.id,t.customer_name,t.order_number,t.status,t.created_at,t.updated_at,
   (SELECT body FROM chat_messages m WHERE m.thread_id=t.id ORDER BY m.id DESC LIMIT 1) AS last_message
   FROM chat_threads t ORDER BY t.updated_at DESC LIMIT 100`);
