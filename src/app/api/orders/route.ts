@@ -30,13 +30,13 @@ export async function POST(request: NextRequest) {
     // Accept safe positive integer IDs in either numeric or digit-string form.
     const productId = typeof raw?.productId === "number"
       ? raw.productId
-      : typeof raw?.productId === "string" && /^\\d+$/.test(raw.productId)
+      : typeof raw?.productId === "string" && /^\d+$/.test(raw.productId)
         ? Number(raw.productId) : NaN;
     const variantId = raw?.variantId == null
       ? null
       : typeof raw.variantId === "number"
         ? raw.variantId
-        : typeof raw.variantId === "string" && /^\\d+$/.test(raw.variantId)
+        : typeof raw.variantId === "string" && /^\d+$/.test(raw.variantId)
           ? Number(raw.variantId) : NaN;
     if (!raw || !Number.isSafeInteger(productId) || productId < 1 ||
         !Number.isSafeInteger(raw.quantity) || raw.quantity < 1 || raw.quantity > 20 ||
