@@ -8,7 +8,8 @@ export async function POST(request:NextRequest) {
   try{body=await request.json();}catch{return NextResponse.json({error:"Invalid setup request."},{status:400});}
   const expected=process.env.CONTROL_SETUP_TOKEN||"";
   const supplied=body.token||"";
-  const expectedBytes=Buffer.from(expected); const suppliedBytes=Buffer.from(supplied);\n  const valid=expectedBytes.length===suppliedBytes.length && expectedBytes.length>=40 && timingSafeEqual(expectedBytes,suppliedBytes);
+  const expectedBytes=Buffer.from(expected); const suppliedBytes=Buffer.from(supplied);
+  const valid=expectedBytes.length===suppliedBytes.length && expectedBytes.length>=40 && timingSafeEqual(expectedBytes,suppliedBytes);
   const owner=(process.env.CONTROL_OWNER_EMAIL||"").toLowerCase();
   if(!valid||!owner||body.email?.trim().toLowerCase()!==owner) return NextResponse.json({error:"This setup link is invalid or expired."},{status:403});
   if(!body.password||body.password.length<14||body.password.length>128) return NextResponse.json({error:"Use a password of at least 14 characters."},{status:400});
