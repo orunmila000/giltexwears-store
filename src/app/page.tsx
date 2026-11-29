@@ -23,7 +23,7 @@ export default function Home(){
  const [checkout,setCheckout]=useState(false);const [orderNumber,setOrderNumber]=useState("");const [orderTotal,setOrderTotal]=useState<number|null>(null);
  const [paymentSettings,setPaymentSettings]=useState<StoreSettings|null>(null);const [paymentReference,setPaymentReference]=useState("");const [paymentMessage,setPaymentMessage]=useState("");
  const [form,setForm]=useState({fullName:"",phone:"",email:"",fulfillment:"pickup",address:"",note:""});
- const [track,setTrack]=useState({orderNumber:"",phone:""});const [tracked,setTracked]=useState<any>(null);
+ const [track,setTrack]=useState({orderNumber:"",phone:""});const [tracked,setTracked]=useState<TrackedOrder|null>(null);
  const [chatOpen,setChatOpen]=useState(false);const [chatToken,setChatToken]=useState("");const [chatName,setChatName]=useState("");const [chatText,setChatText]=useState("");const [messages,setMessages]=useState<ChatMessage[]>([]);
  const total=useMemo(()=>cart.reduce((n,l)=>n+Number(l.product.price_kobo)*l.quantity,0),[cart]);
  const categories=useMemo(()=>["All",...STORE_CATEGORIES], []);
