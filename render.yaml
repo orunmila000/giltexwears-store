@@ -7,7 +7,7 @@ services:
     branch: main
     buildCommand: npm install && npm run build
     startCommand: npm start
-    healthCheckPath: /
+    healthCheckPath: /api/products
     envVars:
       - key: DATABASE_URL
         fromDatabase:
