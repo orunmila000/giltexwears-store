@@ -6,7 +6,7 @@ type Context={params:Promise<{id:string}>};
 const allowed=new Set(["image/jpeg","image/png","image/webp","image/avif"]);
 export async function POST(request:NextRequest,{params}:Context){
  if(!await currentControlUser(request))return NextResponse.json({error:"Sign in required."},{status:401});
- const {id}=await params;if(!/^\\d+$/.test(id))return NextResponse.json({error:"Invalid product."},{status:400});
+ const {id}=await params;if(!/^\d+$/.test(id))return NextResponse.json({error:"Invalid product."},{status:400});
  let form:FormData;try{form=await request.formData();}catch{return NextResponse.json({error:"Choose valid image files."},{status:400});}
  const files=form.getAll("images").filter((v):v is File=>v instanceof File);
  if(!files.length||files.length>8)return NextResponse.json({error:"Upload between 1 and 8 photos for each product."},{status:400});
