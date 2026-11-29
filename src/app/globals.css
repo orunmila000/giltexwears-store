@@ -14,3 +14,15 @@
 .btn.secondary:hover,.cart:hover,.add:hover{background:#c8a45b18;border-color:var(--gold);color:#e2c17e}
 html{scroll-padding-top:90px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Editorial style preview cards — inspiration only, not purchasable stock */
+.style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.style-card{position:relative;display:block;min-height:300px;overflow:hidden;background:#17140f;border:1px solid #393226;isolation:isolate}
+.style-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .55s ease;z-index:-2}
+.style-card:hover img{transform:scale(1.06)}
+.style-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0000 28%,#080808df 100%);z-index:-1}
+.style-copy{position:absolute;left:17px;right:14px;bottom:18px;display:grid;gap:7px}
+.style-copy strong{font:600 21px 'Space Grotesk';color:#fff}
+.style-copy small{color:#e1d5bc;font-size:10px;letter-spacing:.08em;line-height:1.5}
+@media(max-width:900px){.style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.style-card{min-height:250px}}
+@media(max-width:480px){.style-grid{gap:9px}.style-card{min-height:205px}.style-copy{left:11px;bottom:12px}.style-copy strong{font-size:17px}.style-copy small{font-size:9px}}
