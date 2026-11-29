@@ -18,5 +18,8 @@ export async function POST(request:NextRequest){
    GROUP BY o.id,c.id LIMIT 1`,[number,phone]
  );
  if(!result.rowCount)return NextResponse.json({error:"We could not find an order matching those details."},{status:404});
- return NextResponse.json({order:result.rows[0]});
+ const settingsResult=await db.query("SELECT value FROM store_settings WHERE key='payments'");
+ const settings=settingsResult.rows[0]?.value||{};
+ const bankTransferEnabled=Boolean(settings.bankName&&settings.accountName&&/^\\d{10}$/.test(String(settings.accountNumber||"")));
+ return NextResponse.json({order:{...result.rows[0],transferDetails:bankTransferEnabled?{bankName:String(settings.bankName),accountName:String(settings.accountName),accountNumber:String(settings.accountNumber)}:null}});
 }
