@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: giltexwears-store
+    runtime: node
+    plan: starter
+    region: frankfurt
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: giltexwears-db
+          property: connectionString
+      - key: CONTROL_OWNER_EMAIL
+        sync: false
+      - key: CONTROL_SETUP_TOKEN
+        sync: false
+
+databases:
+  - name: giltexwears-db
+    plan: basic-256mb
+    region: frankfurt
+    databaseName: giltexwears_db
+    user: giltexwears_db_user
