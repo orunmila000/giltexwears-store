@@ -6,7 +6,7 @@ const statuses=["pending","confirmed","processing","ready_for_pickup","out_for_d
 export async function GET(request:NextRequest){
  if(!await currentControlUser(request))return NextResponse.json({error:"Sign in required."},{status:401});
  await ensureSchema();
- const result=await db.query(`SELECT o.*,c.full_name,c.phone,c.email,COALESCE(json_agg(json_build_object('name',i.product_name,'size',i.size,'quantity',i.quantity,'unitPriceKobo',i.unit_price_kobo)) FILTER(WHERE i.id IS NOT NULL),'[]') AS items FROM orders o LEFT JOIN customers c ON c.id=o.customer_id LEFT JOIN order_items i ON i.order_id=o.id GROUP BY o.id,c.id ORDER BY o.created_at DESC LIMIT 100`);
+ const result=await db.query(`SELECT o.*,c.full_name,c.phone,c.email,COALESCE(json_agg(json_build_object('name',i.product_name,'size',i.size,'quantity',i.quantity,'unitPriceKobo',i.unit_price_kobo)) FILTER(WHERE i.id IS NOT NULL),'[]') AS items,EXISTS(SELECT 1 FROM payment_records p WHERE p.order_id=o.id AND p.proof_data IS NOT NULL) AS has_receipt FROM orders o LEFT JOIN customers c ON c.id=o.customer_id LEFT JOIN order_items i ON i.order_id=o.id GROUP BY o.id,c.id ORDER BY o.created_at DESC LIMIT 100`);
  return NextResponse.json({orders:result.rows});
 }
 export async function PATCH(request:NextRequest){
