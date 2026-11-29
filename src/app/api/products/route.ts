@@ -12,7 +12,19 @@ export async function GET() {
        FROM products p LEFT JOIN product_variants v ON v.product_id=p.id
        WHERE p.active=TRUE GROUP BY p.id ORDER BY p.created_at DESC`
     );
-    return NextResponse.json({ products: rows });
+    // Normalize PostgreSQL BIGINT/BIGSERIAL values for the storefront's numeric ID types.
+    const products = rows.map((product) => ({
+      ...product,
+      id: Number(product.id),
+      price_kobo: Number(product.price_kobo),
+      variants: (product.variants || []).map((variant: { id: string | number; stock: string | number; size: string }) => ({
+        ...variant, id: Number(variant.id), stock: Number(variant.stock)
+      })),
+      images: (product.images || []).map((image: { id: string | number; url: string }) => ({
+        ...image, id: Number(image.id)
+      }))
+    }));
+    return NextResponse.json({ products });
   } catch {
     return NextResponse.json({ error: "The catalogue is temporarily unavailable." }, { status: 503 });
   }
