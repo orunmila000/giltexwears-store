@@ -1,0 +1,20 @@
+import { NextRequest,NextResponse } from "next/server";
+import { db,ensureSchema } from "@/lib/db";
+export const runtime="nodejs";
+export async function POST(request:NextRequest){
+ let b:{orderNumber?:string;phone?:string};
+ try{b=await request.json();}catch{return NextResponse.json({error:"Enter your order details."},{status:400});}
+ const number=b.orderNumber?.trim().toUpperCase(),phone=b.phone?.replace(/\s+/g,"").trim();
+ if(!number||!phone)return NextResponse.json({error:"Enter your order number and phone number."},{status:400});
+ await ensureSchema();
+ const result=await db.query(
+  `SELECT o.order_number,o.status,o.payment_status,o.fulfillment,o.total_kobo,o.created_at,o.updated_at,
+    c.full_name,COALESCE(json_agg(json_build_object('name',i.product_name,'size',i.size,'quantity',i.quantity)) FILTER(WHERE i.id IS NOT NULL),'[]') AS items
+   FROM orders o JOIN customers c ON c.id=o.customer_id
+   LEFT JOIN order_items i ON i.order_id=o.id
+   WHERE UPPER(o.order_number)=$1 AND regexp_replace(c.phone,'\\s','','g')=$2
+   GROUP BY o.id,c.id LIMIT 1`,[number,phone]
+ );
+ if(!result.rowCount)return NextResponse.json({error:"We could not find an order matching those details."},{status:404});
+ return NextResponse.json({order:result.rows[0]});
+}
