@@ -17,7 +17,7 @@ export async function POST(request:NextRequest){
  try{
   await client.query("BEGIN");
   const order=await client.query(
-   "SELECT o.id,o.payment_status FROM orders o JOIN customers c ON c.id=o.customer_id WHERE UPPER(o.order_number)=$1 AND regexp_replace(c.phone,'\\s','','g')=$2 FOR UPDATE OF o",
+   "SELECT o.id,o.payment_status FROM orders o JOIN customers c ON c.id=o.customer_id WHERE UPPER(o.order_number)=$1 AND regexp_replace(c.phone,'[[:space:]]','','g')=$2 FOR UPDATE OF o",
    [orderNumber,phone]
   );
   if(!order.rowCount){await client.query("ROLLBACK");return NextResponse.json({error:"We could not match that order number and phone number."},{status:404});}
