@@ -1,64 +1,59 @@
 "use client";
-import { FormEvent,useEffect,useState } from "react";
-import type { CSSProperties } from "react";
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
-type Overview={counts:{orders:number;products:number;openChats:number;paymentsToReview:number};latestOrders:Array<{order_number:string;status:string;payment_status:string;total_kobo:number;created_at:string;full_name:string;phone:string}>};
+import {FormEvent,useEffect,useState} from "react";
+import type {CSSProperties} from "react";
+import {useSearchParams} from "next/navigation";
+import {Suspense} from "react";
+
+type Overview={counts:{orders:number;products:number;openChats:number;paymentsToReview:number};latestOrders:Array<any>};
+type Product={id:number;name:string;slug:string;category:string;description:string;price_kobo:number;image_url:string;active:boolean;variants:Array<{id:number;size:string;stock:number}>};
+type Order={order_number:string;status:string;payment_status:string;total_kobo:number;full_name:string;phone:string;items:Array<any>};
+type Chat={id:string;customer_name:string;order_number:string;status:string;last_message:string};
+type Message={id:number;sender:string;body:string;created_at:string};
+const money=(k:number)=>"₦"+(Number(k)/100).toLocaleString("en-NG");
 function ControlApp(){
  const params=useSearchParams();
- const [token,setToken]=useState("");
- const [setup,setSetup]=useState(false);
- const [email,setEmail]=useState("Giiiwear7giltex@yahoo.com");
- const [password,setPassword]=useState("");
- const [confirm,setConfirm]=useState("");
- const [user,setUser]=useState("");
- const [overview,setOverview]=useState<Overview|null>(null);
- const [error,setError]=useState("");
- const [busy,setBusy]=useState(false);
- useEffect(()=>{const t=params.get("setup");if(t){setToken(t);setSetup(true);}else{fetch("/api/control/session").then(async r=>{if(r.ok){const d=await r.json();setUser(d.user.email);loadOverview();}}).catch(()=>{});}},[]);
+ const [token,setToken]=useState("");const [setup,setSetup]=useState(false);
+ const [email,setEmail]=useState("Giiiwear7giltex@yahoo.com");const [password,setPassword]=useState("");const [confirm,setConfirm]=useState("");
+ const [user,setUser]=useState("");const [overview,setOverview]=useState<Overview|null>(null);
+ const [tab,setTab]=useState("Overview");const [products,setProducts]=useState<Product[]>([]);const [orders,setOrders]=useState<Order[]>([]);
+ const [chats,setChats]=useState<Chat[]>([]);const [thread,setThread]=useState("");const [messages,setMessages]=useState<Message[]>([]);
+ const [reply,setReply]=useState("");const [error,setError]=useState("");const [notice,setNotice]=useState("");const [busy,setBusy]=useState(false);
+ const [p,setP]=useState({name:"",slug:"",category:"",description:"",priceNaira:"",imageUrl:"",sizes:"S,M,L,XL",stock:"5"});
  async function loadOverview(){const r=await fetch("/api/control/overview");if(r.ok)setOverview(await r.json());}
- async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{
-  const endpoint=setup?"/api/control/setup":"/api/control/login";
-  const payload=setup?{email,password,token}:{email,password};
-  if(setup&&password!==confirm)throw new Error("Passwords do not match.");
-  const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to continue.");
-  setUser(d.user.email);setSetup(false);setToken("");history.replaceState(null,"","/control-centre");await loadOverview();
- }catch(e){setError(e instanceof Error?e.message:"Unable to continue.");}finally{setBusy(false);}}
+ async function loadProducts(){const r=await fetch("/api/control/products");if(r.ok)setProducts((await r.json()).products||[]);}
+ async function loadOrders(){const r=await fetch("/api/control/orders");if(r.ok)setOrders((await r.json()).orders||[]);}
+ async function loadChats(){const r=await fetch("/api/control/chats");if(r.ok)setChats((await r.json()).chats||[]);}
+ async function loadMessages(id:string){setThread(id);const r=await fetch("/api/control/chats?threadId="+encodeURIComponent(id));if(r.ok)setMessages((await r.json()).messages||[]);}
+ async function refresh(){await Promise.all([loadOverview(),loadProducts(),loadOrders(),loadChats()]);}
+ useEffect(()=>{const t=params.get("setup");if(t){setToken(t);setSetup(true);}else{fetch("/api/control/session").then(async r=>{if(r.ok){const d=await r.json();setUser(d.user.email);await refresh();}}).catch(()=>{});}},[]);
+ async function submit(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{const endpoint=setup?"/api/control/setup":"/api/control/login";if(setup&&password!==confirm)throw new Error("Passwords do not match.");const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(setup?{email,password,token}:{email,password})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unable to continue.");setUser(d.user.email);setSetup(false);setToken("");history.replaceState(null,"","/control-centre");await refresh();}catch(e){setError(e instanceof Error?e.message:"Unable to continue.");}finally{setBusy(false);}}
  async function logout(){await fetch("/api/control/session",{method:"DELETE"});setUser("");setOverview(null);setPassword("");}
- return <main style={{minHeight:"100vh",background:"#090909",color:"#f3efe5",fontFamily:"Arial,sans-serif",padding:24}}>
-  <div style={{maxWidth:1100,margin:"0 auto"}}>
-   <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:"1px solid #393226",padding:"18px 0",marginBottom:32}}>
-    <div><div style={{letterSpacing:".16em",fontWeight:800}}>GILTEX<span style={{color:"#c8a45b"}}>WEARS</span></div><small style={{color:"#c8a45b",letterSpacing:".12em"}}>CONTROL CENTRE</small></div>
-    {user&&<button onClick={logout} style={btnAlt}>Sign out</button>}
-   </header>
-   {!user?<section style={{maxWidth:440,margin:"8vh auto",border:"1px solid #393226",padding:28,background:"#11110f"}}>
-    <p style={{color:"#c8a45b",letterSpacing:".15em",fontSize:11}}>{setup?"SECURE FIRST-TIME SETUP":"PRIVATE BUSINESS ACCESS"}</p>
-    <h1 style={{fontSize:30,margin:"12px 0"}}>{setup?"Create your secure login":"Welcome back"}</h1>
-    <p style={{color:"#aaa69b",lineHeight:1.7,fontSize:14}}>Manage products, stock, orders, payments and customer live chat.</p>
-    <form onSubmit={submit} style={{display:"grid",gap:14,marginTop:24}}>
-     <label style={label}>Email<input style={field} type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="username"/></label>
-     <label style={label}>Password<input style={field} type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={setup?14:1} autoComplete={setup?"new-password":"current-password"}/></label>
-     {setup&&<label style={label}>Confirm password<input style={field} type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} required minLength={14} autoComplete="new-password"/></label>}
-     {error&&<p style={{color:"#ff8e82",fontSize:13}}>{error}</p>}
-     <button disabled={busy} style={btn}>{busy?"Please wait…":setup?"Create secure access":"Sign in"}</button>
-    </form>
-   </section>:<section>
-    <h1 style={{fontSize:32}}>Store overview</h1><p style={{color:"#aaa69b"}}>Signed in as {user}</p>
-    {!overview?<p style={{color:"#c8a45b"}}>Loading store records…</p>:<>
-     <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:12,margin:"24px 0"}}>
-      {Object.entries({Orders:overview.counts.orders,Products:overview.counts.products,"Open chats":overview.counts.openChats,"Payments to review":overview.counts.paymentsToReview}).map(([k,v])=><div key={k} style={{padding:20,border:"1px solid #393226",background:"#11110f"}}><small style={{color:"#c8a45b"}}>{k}</small><div style={{fontSize:30,fontWeight:800,marginTop:8}}>{v}</div></div>)}
-     </div>
-     <h2>Recent orders</h2><div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",textAlign:"left"}}><thead><tr>{["Order","Customer","Total","Status","Payment"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{overview.latestOrders.map(o=><tr key={o.order_number}><td style={td}>{o.order_number}</td><td style={td}>{o.full_name}<br/><small>{o.phone}</small></td><td style={td}>₦{(Number(o.total_kobo)/100).toLocaleString("en-NG")}</td><td style={td}>{o.status}</td><td style={td}>{o.payment_status}</td></tr>)}</tbody></table></div>
-    </>}
-   </section>}
-  </div>
- </main>;
+ async function addProduct(e:FormEvent){e.preventDefault();setError("");setNotice("");const sizes=p.sizes.split(",").map(x=>x.trim()).filter(Boolean);const body={...p,priceNaira:Number(p.priceNaira),variants:sizes.map(size=>({size,stock:Number(p.stock)}))};const r=await fetch("/api/control/products",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const d=await r.json();if(!r.ok){setError(d.error||"Could not save product.");return;}setNotice("Product saved to the catalogue.");setP({name:"",slug:"",category:"",description:"",priceNaira:"",imageUrl:"",sizes:"S,M,L,XL",stock:"5"});await refresh();}
+ async function archiveProduct(id:number){if(!confirm("Remove this product from the public catalogue?"))return;const r=await fetch("/api/control/products/"+id,{method:"DELETE"});const d=await r.json();if(!r.ok){setError(d.error||"Could not archive product.");return;}setNotice("Product removed from the public catalogue.");await refresh();}
+ async function updateOrder(orderNumber:string,field:"status"|"paymentStatus",value:string){const r=await fetch("/api/control/orders",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderNumber,[field]:value})});const d=await r.json();if(!r.ok){setError(d.error||"Could not update order.");return;}setNotice("Order updated.");await refresh();}
+ async function sendReply(e:FormEvent){e.preventDefault();if(!thread||!reply.trim())return;const r=await fetch("/api/control/chats",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({threadId:thread,message:reply})});const d=await r.json();if(!r.ok){setError(d.error||"Could not send reply.");return;}setReply("");await loadMessages(thread);await loadChats();}
+ const tabs=["Overview","Products","Orders","Live chat"];
+ return <main style={{minHeight:"100vh",background:"#090909",color:"#f3efe5",fontFamily:"Arial,sans-serif",padding:20}}><div style={{maxWidth:1200,margin:"0 auto"}}>
+ <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",borderBottom:"1px solid #393226",padding:"18px 0",marginBottom:24}}><div><div style={{letterSpacing:".16em",fontWeight:800}}>GILTEX<span style={{color:"#c8a45b"}}>WEARS</span></div><small style={{color:"#c8a45b",letterSpacing:".12em"}}>CONTROL CENTRE</small></div>{user&&<div style={{display:"flex",gap:12,alignItems:"center"}}><small style={{color:"#aaa69b"}}>{user}</small><button onClick={logout} style={btnAlt}>Sign out</button></div>}</header>
+ {!user?<section style={{maxWidth:440,margin:"8vh auto",border:"1px solid #393226",padding:28,background:"#11110f"}}><p style={{color:"#c8a45b",letterSpacing:".15em",fontSize:11}}>{setup?"SECURE FIRST-TIME SETUP":"PRIVATE BUSINESS ACCESS"}</p><h1 style={{fontSize:30,margin:"12px 0"}}>{setup?"Create your secure login":"Welcome back"}</h1><p style={{color:"#aaa69b",lineHeight:1.7,fontSize:14}}>Manage products, stock, orders, payments and customer live chat.</p><form onSubmit={submit} style={{display:"grid",gap:14,marginTop:24}}><label style={label}>Email<input style={field} type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="username"/></label><label style={label}>Password<input style={field} type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={setup?14:1} autoComplete={setup?"new-password":"current-password"}/></label>{setup&&<label style={label}>Confirm password<input style={field} type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} required minLength={14} autoComplete="new-password"/></label>}{error&&<p style={{color:"#ff8e82"}}>{error}</p>}<button disabled={busy} style={btn}>{busy?"Please wait…":setup?"Create secure access":"Sign in"}</button></form></section>:<>
+ <nav style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:24}}>{tabs.map(t=><button key={t} onClick={()=>{setTab(t);setError("");setNotice("");}} style={{...btnAlt,background:tab===t?"#c8a45b":"transparent",color:tab===t?"#080808":"#c8a45b"}}>{t}</button>)}<button onClick={refresh} style={{...btnAlt,marginLeft:"auto"}}>Refresh data ↻</button></nav>
+ {error&&<p style={{color:"#ff8e82",padding:12,border:"1px solid #713c36"}}>{error}</p>}{notice&&<p style={{color:"#c8a45b",padding:12,border:"1px solid #514a3c"}}>{notice}</p>}
+ {tab==="Overview"&&<section><h1 style={{fontSize:32}}>Store overview</h1>{!overview?<p style={{color:"#c8a45b"}}>Loading records…</p>:<><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:12,margin:"24px 0"}}>{Object.entries({Orders:overview.counts.orders,Products:overview.counts.products,"Open chats":overview.counts.openChats,"Payments to review":overview.counts.paymentsToReview}).map(([k,v])=><div key={k} style={tile}><small style={{color:"#c8a45b"}}>{k}</small><div style={{fontSize:30,fontWeight:800,marginTop:8}}>{v}</div></div>)}</div><h2>Recent orders</h2><div style={{overflowX:"auto"}}><table style={table}><thead><tr>{["Order","Customer","Total","Status","Payment"].map(x=><th key={x} style={th}>{x}</th>)}</tr></thead><tbody>{overview.latestOrders.map((o:any)=><tr key={o.order_number}><td style={td}>{o.order_number}</td><td style={td}>{o.full_name}<br/><small>{o.phone}</small></td><td style={td}>{money(o.total_kobo)}</td><td style={td}>{o.status}</td><td style={td}>{o.payment_status}</td></tr>)}</tbody></table></div></>}</section>}
+ {tab==="Products"&&<section><h1 style={h1}>Product catalogue</h1><form onSubmit={addProduct} style={formGrid}><input style={field} placeholder="Product name" value={p.name} onChange={e=>setP({...p,name:e.target.value})} required/><input style={field} placeholder="URL slug e.g. black-baggy-jeans" value={p.slug} onChange={e=>setP({...p,slug:e.target.value})} required/><input style={field} placeholder="Category" value={p.category} onChange={e=>setP({...p,category:e.target.value})} required/><input style={field} type="number" min="0" placeholder="Price in naira" value={p.priceNaira} onChange={e=>setP({...p,priceNaira:e.target.value})} required/><input style={field} placeholder="Product image HTTPS URL" value={p.imageUrl} onChange={e=>setP({...p,imageUrl:e.target.value})} required/><input style={field} placeholder="Description" value={p.description} onChange={e=>setP({...p,description:e.target.value})}/><input style={field} placeholder="Sizes separated by commas" value={p.sizes} onChange={e=>setP({...p,sizes:e.target.value})}/><input style={field} type="number" min="0" placeholder="Stock per size" value={p.stock} onChange={e=>setP({...p,stock:e.target.value})}/><button style={btn}>Add product</button></form><div style={cards}>{products.map(x=><article key={x.id} style={tile}>{x.image_url&&<img src={x.image_url} alt={x.name} style={{width:"100%",height:160,objectFit:"cover"}}/>}<strong>{x.name}</strong><small style={{color:"#aaa69b"}}>{x.category} · {money(x.price_kobo)}</small><small>{x.variants?.map(v=>v.size+": "+v.stock).join(" · ")||"No size variants"}</small><button onClick={()=>archiveProduct(x.id)} style={btnAlt}>Archive product</button></article>)}</div></section>}
+ {tab==="Orders"&&<section><h1 style={h1}>Customer orders</h1><div style={{display:"grid",gap:12}}>{orders.map(o=><article key={o.order_number} style={tile}><div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}><strong>{o.order_number} · {o.full_name}</strong><strong style={{color:"#c8a45b"}}>{money(o.total_kobo)}</strong></div><small style={{color:"#aaa69b"}}>{o.phone} · {o.fulfillment}</small><p>{(o.items||[]).map((i:any)=>i.name+" × "+i.quantity+(i.size?" ("+i.size+")":"")).join(" · ")}</p><div style={{display:"flex",gap:10,flexWrap:"wrap"}}><label style={label}>Order status<select style={field} value={o.status} onChange={e=>updateOrder(o.order_number,"status",e.target.value)}>{["pending","confirmed","processing","ready_for_pickup","out_for_delivery","completed","cancelled"].map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></label><label style={label}>Payment status<select style={field} value={o.payment_status} onChange={e=>updateOrder(o.order_number,"paymentStatus",e.target.value)}>{["unpaid","submitted","verified","rejected"].map(s=><option key={s} value={s}>{s}</option>)}</select></label></div></article>)}</div></section>}
+ {tab==="Live chat"&&<section><h1 style={h1}>Customer live chat</h1><div style={{display:"grid",gridTemplateColumns:"minmax(220px,1fr) 2fr",gap:14}}><div style={{display:"grid",gap:8,alignContent:"start"}}>{chats.map(c=><button key={c.id} onClick={()=>loadMessages(c.id)} style={{...tile,textAlign:"left",borderColor:thread===c.id?"#c8a45b":"#393226"}}><strong>{c.customer_name||"Store visitor"}</strong><small>{c.order_number||"No order linked"}</small><small style={{color:"#aaa69b"}}>{c.last_message||"No messages yet"}</small></button>)}</div><div style={tile}>{!thread?<p style={{color:"#aaa69b"}}>Select a conversation to read and reply.</p>:<><div style={{maxHeight:420,overflowY:"auto",display:"grid",gap:10}}>{messages.map(m=><div key={m.id} style={{padding:12,background:m.sender==="staff"?"#302719":"#090909",justifySelf:m.sender==="staff"?"end":"start",maxWidth:"85%"}}><small style={{color:"#c8a45b"}}>{m.sender}</small><p style={{margin:"6px 0 0",whiteSpace:"pre-wrap"}}>{m.body}</p></div>)}</div><form onSubmit={sendReply} style={{display:"flex",gap:8,marginTop:16}}><input style={{...field,flex:1}} value={reply} onChange={e=>setReply(e.target.value)} placeholder="Write a reply…" required/><button style={btn}>Send</button></form></>}</div></div></section>}
+ </>}
+ </div></main>;
 }
 const label:CSSProperties={display:"grid",gap:7,fontSize:13,color:"#d8d1c3"};
-const field:React.CSSProperties={padding:13,background:"#080808",border:"1px solid #514a3c",color:"#fff",outline:"none"};
-const btn:React.CSSProperties={padding:14,background:"#c8a45b",color:"#080808",fontWeight:800,border:0,cursor:"pointer"};
-const btnAlt:React.CSSProperties={padding:"10px 14px",background:"transparent",color:"#c8a45b",border:"1px solid #514a3c"};
-const th:React.CSSProperties={padding:12,borderBottom:"1px solid #514a3c",color:"#c8a45b",fontSize:12};
-const td:React.CSSProperties={padding:12,borderBottom:"1px solid #292721",fontSize:13};
+const field:CSSProperties={padding:12,background:"#080808",border:"1px solid #514a3c",color:"#fff",outline:"none",minWidth:0};
+const btn:CSSProperties={padding:13,background:"#c8a45b",color:"#080808",fontWeight:800,border:0,cursor:"pointer"};
+const btnAlt:CSSProperties={padding:"10px 14px",background:"transparent",color:"#c8a45b",border:"1px solid #514a3c",cursor:"pointer"};
+const tile:CSSProperties={padding:16,border:"1px solid #393226",background:"#11110f",display:"grid",gap:10};
+const h1:CSSProperties={fontSize:30,margin:"12px 0 24px"};
+const formGrid:CSSProperties={display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:10,marginBottom:24,padding:16,border:"1px solid #393226"};
+const cards:CSSProperties={display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(210px,1fr))",gap:12};
+const table:CSSProperties={width:"100%",borderCollapse:"collapse",textAlign:"left"};
+const th:CSSProperties={padding:12,borderBottom:"1px solid #514a3c",color:"#c8a45b",fontSize:12};
+const td:CSSProperties={padding:12,borderBottom:"1px solid #292721",fontSize:13};
 export default function Page(){return <Suspense fallback={<main style={{background:"#090909",minHeight:"100vh"}}/>}><ControlApp/></Suspense>}
