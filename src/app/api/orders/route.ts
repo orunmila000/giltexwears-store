@@ -48,11 +48,14 @@ export async function POST(request: NextRequest) {
       subtotal += Number(product.price_kobo) * item.quantity;
       lines.push({productId:Number(product.id),variantId,name:product.name,size,quantity:item.quantity,price:Number(product.price_kobo)});
     }
+    const settingsResult=await client.query("SELECT value FROM store_settings WHERE key='payments'");
+    const deliveryFee=input.fulfillment==="delivery"?Math.round(Math.max(0,Number(settingsResult.rows[0]?.value?.deliveryFeeNaira||0))*100):0;
+    const orderTotal=subtotal+deliveryFee;
     const orderNumber = "GT-" + randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
     const order = await client.query(
-      `INSERT INTO orders(order_number,customer_id,fulfillment,delivery_address,subtotal_kobo,total_kobo,customer_note)
-       VALUES($1,$2,$3,$4,$5,$5,$6) RETURNING id,order_number,status,payment_status,total_kobo,created_at`,
-      [orderNumber,customer.rows[0].id,input.fulfillment,input.fulfillment==="delivery" ? input.address?.trim().slice(0,500) : null,subtotal,input.note?.trim().slice(0,500) || null]
+      `INSERT INTO orders(order_number,customer_id,fulfillment,delivery_address,subtotal_kobo,delivery_fee_kobo,total_kobo,customer_note)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,order_number,status,payment_status,total_kobo,delivery_fee_kobo,created_at`,
+      [orderNumber,customer.rows[0].id,input.fulfillment,input.fulfillment==="delivery" ? input.address?.trim().slice(0,500) : null,subtotal,deliveryFee,orderTotal,input.note?.trim().slice(0,500) || null]
     );
     for (const line of lines) {
       await client.query(
